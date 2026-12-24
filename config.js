@@ -6,7 +6,10 @@ window.BOOK = {
   /* true shows the site with pretend payments and sends nothing anywhere. */
   demo: false,
 
-  /* Prices in Ghana cedis. If you change these, change them in netlify/functions/_lib.js too. */
+  /* true offers the early draft to people who have just read Chapter 1. The main page never mentions it. */
+  early: true,
+
+  /* Prices in Ghana cedis. If you change these, change them in supabase/book/index.ts too. */
   prices: { ebook: 150, print: 200, both: 300 },
   accraDelivery: 30,
 
@@ -26,8 +29,11 @@ window.BOOK = {
 
   whatsapp: "233538860811",
   email: "admin@glorianorvor.com",
-  /* Used only on launch day, for paid ebooks */
-  api: "/.netlify/functions/",
+  /* Checks payments with Paystack and opens paid ebooks */
+  api: "https://hvuksdrxruvstvbgtyxe.supabase.co/functions/v1/book",
+
+  /* Public key of the same service. It is safe to be seen. */
+  apiKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2dWtzZHJ4cnV2c3R2Ymd0eXhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Mzc1MTYsImV4cCI6MjExMzUxMzUxNn0.4uWeEnHrs8Ya3Llf3Ypsi66xbliplgrKAkcnFHIq2dY",
 
   /* The Google Sheet's web app. It saves every signup and sends the emails. */
   sheet: "",

@@ -79,8 +79,7 @@ async function api(name, body) {
     return { ok: true, product: body.product || "ebook", tokens: Array.from({ length: body.product === "print" || body.product === "coaching" ? 0 : (body.qty || 1) }, (_, i) => "preview" + i) };
   }
   if (name === "lead") return lead(body);
-  if (name === "verify" && body.coaching) { await toSheet({ ...body.coaching, type: "coachpaid" }).catch(() => 0); return { ok: true, tokens: [] }; }
-  const r = await fetch(C.api + name, { method: "POST", body: JSON.stringify(body) });
+  const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + C.apiKey }, body: JSON.stringify({ ...body, action: name }) });
   return r.json();
 }
 /* Plain text avoids a browser check that Google's web apps do not answer. */
@@ -149,13 +148,16 @@ $("coachForm").onsubmit = (e) => {
 };
 
 /* Checkout */
-const newRef = () => "DTBV" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 7).toUpperCase();
+const newRef = () => "DTBV" + [...crypto.getRandomValues(new Uint8Array(14))].map((x) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+const early = () => !!C.early && document.body.dataset.mode === "waitlist";
 let item = "both", busy = false;
 const co = $("co"), qty = () => Math.min(500, Math.max(1, parseInt($("cq").value, 10) || 1));
 const free = () => (item === "ebook" ? 0 : Math.floor(qty() / C.freeCopyEvery));
 const total = () => C.prices[item] * qty() + (item !== "ebook" && $("ca").value === "accra" ? C.accraDelivery : 0);
 $("pick").innerHTML = Object.keys(NAMES).map((k) => `<label><input type="radio" name="item" value="${k}">${NAMES[k]}<span>GHS ${C.prices[k]}</span></label>`).join("");
 function draw() {
+  all("#pick label").forEach((l) => (l.hidden = early() && l.firstChild.value === "print"));
+  $("coEarly").hidden = !early();
   all("#pick input").forEach((i) => (i.checked = i.value === item));
   $("ship").hidden = item === "ebook";
   $("quote").hidden = $("ca").value === "accra";
@@ -167,11 +169,12 @@ function draw() {
 all("#pick input").forEach((i) => (i.onchange = () => { item = i.value; draw(); }));
 all("[data-q]").forEach((b) => (b.onclick = () => { $("cq").value = Math.max(1, qty() + +b.dataset.q); draw(); }));
 $("cq").oninput = draw; $("cq").onblur = () => { $("cq").value = qty(); draw(); }; $("ca").onchange = draw;
-all("[data-buy]").forEach((b) => (b.onclick = () => {
-  item = b.dataset.buy; $("cq").value = b.dataset.qty || 1;
+function openCheckout(product, copies) {
+  item = product; $("cq").value = copies || 1;
   const me = store.get("me") || {}; if (!$("cn").value) { $("cn").value = me.name || ""; $("ce").value = me.email || ""; $("cp").value = me.phone || ""; }
   $("coBody").hidden = false; $("coDone").hidden = true; draw(); co.showModal();
-}));
+}
+all("[data-buy]").forEach((b) => (b.onclick = () => openCheckout(b.dataset.buy, b.dataset.qty)));
 all("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 
 $("coForm").onsubmit = (e) => {
@@ -204,7 +207,7 @@ async function paid(o) {
   const d = $("coDone"); $("coBody").hidden = true; d.hidden = false; if (!co.open) co.showModal();
   d.innerHTML = "<h2>Confirming your payment</h2><p>This takes a few seconds.</p>";
   let r = null;
-  for (let i = 0; i < 3 && !(r && r.ok); i++) { if (i) await new Promise((x) => setTimeout(x, 2500)); r = await api("verify", C.demo ? o : { reference: o.reference, coaching: o.product === "coaching" ? { name: o.name, email: o.email, phone: o.phone, channel: o.address, reference: o.reference } : 0 }).catch(() => null); }
+  for (let i = 0; i < 3 && !(r && r.ok); i++) { if (i) await new Promise((x) => setTimeout(x, 2500)); r = await api("verify", C.demo ? o : { reference: o.reference }).catch(() => null); }
   const first = esc(o.name.split(" ")[0]), wa = (t) => "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(t);
   if (!r || !r.ok) {
     d.innerHTML = `<h2>We have your payment, ${first}</h2><p>We could not open your order automatically. Send us this reference on WhatsApp and we will sort it out.</p><p class="link">${o.reference}</p><a class="btn" target="_blank" rel="noopener" href="${wa("Hello, I have paid. My reference is " + o.reference)}">Message us on WhatsApp</a>`;
@@ -217,11 +220,11 @@ async function paid(o) {
   const t = r.tokens || [], extra = t.slice(1);
   if (t[0]) store.set("token", t[0]);
   d.innerHTML = `<h2>Thank you, ${first}</h2>` +
-    (t[0] ? `<p>Your ebook is ready. We are also emailing you the link.</p><button class="btn big" type="button" id="now">Start reading</button>` : "") +
+    (t[0] ? `<p>${early() ? "The early draft is ready to read. I will send you the final book when it comes out on " + esc(C.launchDate) + "." : "Your ebook is ready."} We are also emailing you the link.</p><button class="btn big" type="button" id="now">Start reading</button>` : "") +
     (o.product !== "ebook" ? `<p>We have your order for ${o.qty + o.free} printed ${o.qty + o.free > 1 ? "copies" : "copy"}. ${C.printPromise}. We will message you on WhatsApp to confirm your address${o.area === "other" ? " and the courier price" : ""}.</p>` : "") +
     `<p>Your payment reference. You need it to open the book on another device.</p><p class="link">${o.reference}</p>` +
     (extra.length ? `<p><b>Links for your other ${extra.length > 1 ? extra.length + " ebooks" : "ebook"}.</b> Send one to each reader.</p>` + extra.map((x) => `<p class="link">${esc(location.origin + location.pathname)}#open=${esc(x)}</p>`).join("") : "");
-  if (t[0]) $("now").onclick = () => { co.close(); openPaid(t[0]); };
+  if (t[0]) $("now").onclick = () => { co.close(); R.hidden = true; openPaid(t[0]); };
 }
 
 /* Reader */
@@ -241,9 +244,9 @@ function show(i) {
   $("rtext").innerHTML = (c.n ? `<p class="ch">Chapter ${c.n}</p>` : "") + `<h1>${esc(c.title)}</h1>` + c.html;
   if (!R.dataset.free) store.set("at", i);
   $("rend").innerHTML = R.dataset.free
-    ? (document.body.dataset.mode === "launch" ? `<div class="next"><h2>Chapter 2 is waiting</h2><p>Keep reading today. The ebook is GHS ${C.prices.ebook} and opens as soon as you pay.</p><button class="btn ink" type="button" id="nx">Get the book</button></div>` : `<div class="next"><h2>You are on the waitlist</h2><p>The book launches on ${esc(C.launchDate)}. You will be first to know when orders open. Do you know someone who needs this chapter? Send them this page.</p></div>`)
+    ? (document.body.dataset.mode === "launch" ? `<div class="next"><h2>Chapter 2 is waiting</h2><p>Keep reading today. The ebook is GHS ${C.prices.ebook} and opens as soon as you pay.</p><button class="btn ink" type="button" id="nx">Get the book</button></div>` : early() ? `<div class="next offer"><img src="img/cover.webp" width="900" height="1350" alt="Cover of Dare to Be Visible"><div><h2>Do you want the rest now?</h2><p>The book comes out on ${esc(C.launchDate)}. You can read my early draft today, all 13 chapters, right here on this page.</p><p>I will send you the final book as well, at no extra cost.</p><button class="btn big" type="button" id="nx">Read the early draft for GHS ${C.prices.ebook}</button><p class="fine">Pay with mobile money or card. You are on the waitlist either way.</p></div></div>` : `<div class="next"><h2>You are on the waitlist</h2><p>The book launches on ${esc(C.launchDate)}. You will be first to know when orders open. Do you know someone who needs this chapter? Send them this page.</p></div>`)
     : (book[i + 1] ? `<button class="btn big" type="button" id="nx">Next. ${esc(book[i + 1].title)}</button>` : C.demo ? `<div class="next"><h2>This is where the preview stops</h2><p>On the live site, buyers carry on through all 13 chapters here.</p></div>` : "") + `<p class="own">This copy belongs to ${esc(R.dataset.owner)}</p>`;
-  const nx = $("nx"); if (nx) nx.onclick = () => { if (R.dataset.free) { closeReader(); location.hash = "buy"; $("buy").scrollIntoView(); } else show(i + 1); };
+  const nx = $("nx"); if (nx) nx.onclick = () => { if (R.dataset.free && early()) openCheckout("ebook"); else if (R.dataset.free) { closeReader(); location.hash = "buy"; $("buy").scrollIntoView(); } else show(i + 1); };
   $("rscroll").scrollTop = 0;
 }
 function closeReader() { R.hidden = true; document.body.classList.remove("lock"); if (last) last.focus({ preventScroll: true }); }
@@ -269,6 +272,14 @@ $("odForm").onsubmit = async (e) => {
   if (r && r.ok && r.tokens[0]) { $("od").close(); openPaid(r.tokens[0]); }
   else err.textContent = r && r.ok ? "That order was for the printed book only, so there is no ebook to open." : "We could not find that order. Check the email and reference, then try again.";
 };
+
+/* Popup. It shows on every visit until someone joins. */
+const pop = $("pop");
+$("popForm").onsubmit = (e) => { e.preventDefault(); send(e.target, "waitlist", (r, v) => { store.set("me", { name: v.name, email: v.email, phone: v.phone }); pop.close(); openFree(); }); };
+const quiet = () => R.hidden && !document.querySelector("dialog[open]") && view === "" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+if (C.mode === "waitlist" && !store.get("me") && !store.get("token") && !location.hash) setTimeout(() => { if (quiet() && !store.get("me") && document.body.dataset.mode === "waitlist") pop.showModal(); }, 3500);
+/* People who already joined go straight to the chapter */
+all('a[href="#free"]').forEach((a) => a.addEventListener("click", (e) => { if (store.get("me") && document.body.dataset.mode === "waitlist") { e.preventDefault(); openFree(); } }));
 
 /* Links inside emails */
 if (location.hash.startsWith("#open=")) { const t = decodeURIComponent(location.hash.slice(6)); history.replaceState(null, "", location.pathname); openPaid(t); }

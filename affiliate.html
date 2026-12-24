@@ -12,7 +12,7 @@
 <meta property="og:type" content="book">
 <link rel="icon" href="img/icon.png">
 <link rel="canonical" href="https://book.glorianorvor.com/">
-<link rel="stylesheet" href="styles.css?v=1798144049">
+<link rel="stylesheet" href="styles.css?v=1798144746">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -223,13 +223,14 @@
 
 <footer>
   <p class="big">Dare to be visible.</p>
-  <p><a id="wa" href="#">WhatsApp</a> <a id="em" href="#"></a> <a href="https://www.linkedin.com/in/gloria-norvor/">LinkedIn</a> <a href="https://www.youtube.com/@glorianorvor1">YouTube</a> <a href="#affiliate">Affiliates</a> <a href="#coaching">One to one</a> <a href="#open" data-open class="on-launch">Open my book</a></p>
+  <p><a id="wa" href="#">WhatsApp</a> <a id="em" href="#"></a> <a href="https://www.linkedin.com/in/gloria-norvor/">LinkedIn</a> <a href="https://www.youtube.com/@glorianorvor1">YouTube</a> <a href="#affiliate">Affiliates</a> <a href="#coaching">One to one</a> <a href="#open" data-open>Open my book</a></p>
   <p class="fine">We use your details to deliver your book and send news about it. We never sell them. Copyright 2027 Gloria Norvor.</p>
 </footer>
 <dialog id="co" aria-labelledby="cot">
   <button class="x" type="button" data-close aria-label="Close">&times;</button>
   <div id="coBody">
     <h2 id="cot">Your order</h2>
+    <p id="coEarly" class="good" hidden>You get the early draft today and the final book when it comes out on <span data-launch></span>.</p>
     <form id="coForm" class="form" novalidate>
       <fieldset><legend>What would you like?</legend><div id="pick"></div></fieldset>
       <div class="row"><label for="cq">Copies</label><div class="qty"><button type="button" data-q="-1" aria-label="One fewer copy">&minus;</button><input id="cq" inputmode="numeric" value="1"><button type="button" data-q="1" aria-label="One more copy">+</button></div></div>
@@ -249,6 +250,26 @@
     </form>
   </div>
   <div id="coDone" hidden></div>
+</dialog>
+
+<dialog id="pop" aria-labelledby="popt">
+  <button class="x" type="button" data-close aria-label="Close">&times;</button>
+  <div class="popin">
+    <img src="img/cover.webp" width="900" height="1350" alt="Cover of Dare to Be Visible">
+    <div>
+      <h2 id="popt">Read the first chapter free</h2>
+      <p>Join the waitlist and start reading right here.</p>
+      <form id="popForm" class="form" novalidate>
+        <label for="pn">Your name</label><input id="pn" name="name" autocomplete="name" required>
+        <label for="pe">Email</label><input id="pe" name="email" type="email" autocomplete="email" required>
+        <label for="pp">WhatsApp number</label><input id="pp" name="phone" type="tel" autocomplete="tel" placeholder="024 000 0000" required>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn big" type="submit">Join and read Chapter 1</button>
+        <p class="err" role="alert"></p>
+        <p class="fine">You will get emails and WhatsApp messages about the book. You can stop them at any time.</p>
+      </form>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="pd" aria-labelledby="pdt">
@@ -275,7 +296,7 @@
   <div id="rscroll"><article id="rtext"></article><div id="rend"></div></div>
 </div>
 
-<script src="config.js?v=1798144049"></script>
-<script src="app.js?v=1798144049"></script>
+<script src="config.js?v=1798144746"></script>
+<script src="app.js?v=1798144746"></script>
 </body>
 </html>
