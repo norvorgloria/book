@@ -164,3 +164,4 @@ fieldset{border:0;margin:0;padding:0}#pick{display:grid;gap:8px;margin-top:8px}
 @media(max-width:520px){#tick{font-size:19px}.ih{flex-direction:column;gap:4px}.seg button{padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 #coEarly{margin:16px 0 20px}#coEarly[hidden]{display:none}#popForm label:first-child{margin-top:4px}
+@media(min-width:621px) and (max-height:700px){#pop{padding:20px 32px}#pop h2{font-size:30px;max-width:none}#pop h2+p{margin-top:4px;font-size:17px}#pop .form{gap:3px;margin-top:0}#pop .form label{margin-top:5px;font-size:15px}#pop .form input{min-height:44px;padding:7px 14px}#pop .form .btn{margin-top:12px;min-height:50px}#pop .form .fine{margin-top:6px;font-size:13px}#pop .popin>img{max-width:210px}}
