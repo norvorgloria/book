@@ -36,7 +36,7 @@ window.BOOK = {
   apiKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2dWtzZHJ4cnV2c3R2Ymd0eXhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Mzc1MTYsImV4cCI6MjExMzUxMzUxNn0.4uWeEnHrs8Ya3Llf3Ypsi66xbliplgrKAkcnFHIq2dY",
 
   /* The Google Sheet's web app. It saves every signup and sends the emails. */
-  sheet: "",
+  sheet: "https://script.google.com/macros/s/AKfycbycqEHJ5OWwZ0d5ObtJYzS9kAXfGCMXHrtA_V8EKm6ZT1NkrJ2CtY8mpNji4ajLJI8HSw/exe",
   /* Kit form that collects book readers */
   kitForm: "10380108"
 };
