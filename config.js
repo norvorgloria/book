@@ -32,5 +32,5 @@ window.BOOK = {
   /* The Google Sheet's web app. It saves every signup and sends the emails. */
   sheet: "",
   /* Kit form that collects book readers */
-  kitForm: ""
+  kitForm: "10380108"
 };
